@@ -829,3 +829,9 @@ El commit `d83f432` se llamó "r02b" pero contiene R03 (`metricas_por_rol`). No 
 - Verificación: pytest tests/test_conocimiento.py (23 pasan); pytest completo sin test_composicion/test_reglas (modulos de D03/D04a inexistentes) 88 pasan; prepartida conocimiento --generar escribe 173 campeones y segunda ejecucion idéntica byte a byte (git diff vacio)
 - Decisiones tomadas: TOML escrito a mano sin libreria (tomllib solo para leer); bool antes que int en _valor_toml; entradas de existentes no en Data Dragon se conservan sin cambios; no se mutan los diccionarios recibidos.
 - Dudas para el supervisor: ninguna.
+
+## D03 — 2026-11-20
+- Archivos: src/prepartida/composicion.py, PLAN.md, BITACORA.md
+- Verificación: pytest tests/test_composicion.py (15 pasan); pytest completo ignorando test_reglas.py (modulo de D04a bloqueada, reglas.py inexistente) 103 pasan.
+- Decisiones tomadas: bool no cuenta como numero para enganche/control (devuelve 0); escala_dominante resuelve empates por orden temprano, medio, tardio; arquetipos sin repetir, sin vacíos, ordenados; desconocidos en orden de llegada; no se mutan los argumentos recibidos.
+- Dudas para el supervisor: ninguna.

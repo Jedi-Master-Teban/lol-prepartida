@@ -1014,7 +1014,7 @@ Los campos `enganche` (0–3), `control` (0–3), `escala` ("temprano", "medio",
 Hecho cuando: `pytest` pasa con NIM simulado (incluida la validación de valores) y la bitácora dice
 cuántos campeones quedaron con borrador. **Detente:** el usuario revisa el borrador antes de D03.
 
-### [ ] D03 — Perfil de una composición
+### [x] D03 — Perfil de una composición
 
 **Paquete detallado: `tareas/D03.md` (las pruebas ya existen en `tests/test_composicion.py`). No depende de D02: usa fichas inventadas en las pruebas.**
 
