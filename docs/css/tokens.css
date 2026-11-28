@@ -1,14 +1,50 @@
-/* Tokens de diseño — lol-prepartida (fase 1b, sección 4 de PLAN.md) */
+/* Tokens de diseño — lol-prepartida, dirección «Estandarte» (DESIGN.md, sección 2).
+   Ningún color o tamaño vive fuera de este archivo. En JavaScript se leen con token() de js/tema.js. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../vendor/fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+}
 
 :root {
-  --fondo: #0b1220;
-  --panel: #131c2e;
-  --borde: #24304a;
-  --texto: #e6ebf5;
-  --texto-suave: #93a0b8;
-  --acento: #d4a94a;
-  --victoria: #4c9aff;
-  --derrota: #ef6b73;
-  --radio: 10px;
+  color-scheme: dark;
+
+  /* Color */
+  --cobalto: #22409a;      /* fondo de la página */
+  --tinta: #0f1a3a;        /* panel de cada escena, marco del mapa */
+  --tinta-2: #142453;      /* superficies dentro de un panel */
+  --petricita: #e6e9ef;    /* texto principal, marcas propias */
+  --gastada: #b0bad1;      /* texto secundario, ejes, derrota */
+  --oro: #e2bc62;          /* metas, victoria, ventaja, foco */
+  --lado-azul: #4f78e0;    /* solo el lado azul del mapa */
+  --lado-rojo: #c4546a;    /* solo el lado rojo del mapa */
+  --filete: rgba(230, 233, 239, 0.18);
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-rapido: 120ms;
+  --t-medio: 200ms;
+  --t-lento: 280ms;
+
+  /* Espacio y forma */
+  --radio-panel: 6px;
+  --radio-mapa: 4px;
+  --ancho-max: 1120px;
+
+  /* Nombres anteriores (fases 1–2): alias hasta que cada vista migre a los nuevos. */
+  --fondo: var(--cobalto);
+  --panel: var(--tinta);
+  --borde: var(--filete);
+  --texto: var(--petricita);
+  --texto-suave: var(--gastada);
+  --acento: var(--oro);
+  --victoria: var(--oro);
+  --derrota: var(--gastada);
+  --radio: var(--radio-panel);
   --espacio: 16px;
 }

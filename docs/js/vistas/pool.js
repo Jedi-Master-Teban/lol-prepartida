@@ -118,7 +118,8 @@ function renderTarjeta(contenedor, grupo, version, escala, esReducida) {
 }
 
 export function render(container, datos) {
-  const { partidas, meta } = datos;
+  const { meta } = datos;
+  const partidas = datos.partidasTotales; // el Pool no se filtra hasta E09
   const version = meta.version_ddragon;
   container.innerHTML = "";
 

@@ -11,11 +11,12 @@ html {
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background-color: var(--fondo);
-  color: var(--texto);
-  font-size: 15px;
-  line-height: 1.5;
+  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  background-color: var(--cobalto);
+  color: var(--petricita);
+  font-size: 16px;
+  line-height: 1.55;
   min-height: 100vh;
 }
 
@@ -30,19 +31,14 @@ img {
 }
 
 .container {
-  max-width: 1200px;
+  max-width: var(--ancho-max);
   margin: 0 auto;
   padding: 0 var(--espacio);
 }
 
 /* Cabecera fija */
 .cabecera {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(11, 18, 32, 0.9);
-  backdrop-filter: blur(6px);
-  border-bottom: 1px solid var(--borde);
+  border-bottom: 1px solid var(--filete);
 }
 
 .cabecera .contenido {
@@ -50,9 +46,9 @@ img {
   align-items: center;
   justify-content: space-between;
   height: auto;
-  max-width: 1200px;
+  max-width: var(--ancho-max);
   margin: 0 auto;
-  padding: 0 var(--espacio);
+  padding: 12px max(16px, env(safe-area-inset-left));
   gap: 16px;
   flex-wrap: wrap;
 }
@@ -60,7 +56,7 @@ img {
 .cabecera .nombre {
   font-size: 18px;
   font-weight: 700;
-  letter-spacing: 0.2px;
+  font-stretch: 125%;
 }
 
 .cabecera .identidad {
@@ -82,10 +78,99 @@ img {
 }
 
 /* Navegación por pestañas */
+.cinta {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--cobalto);
+  border-bottom: 1px solid var(--filete);
+}
+
 .nav {
   display: flex;
   gap: 2px;
-  border-bottom: 1px solid var(--borde);
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 0 max(8px, env(safe-area-inset-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* Filtro global de campeón */
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 8px max(16px, env(safe-area-inset-left)) 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filtro .chips {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+
+.chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--filete);
+  background: transparent;
+  color: var(--gastada);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--t-medio) var(--ease-out), border-color var(--t-medio) var(--ease-out),
+    background-color var(--t-medio) var(--ease-out);
+}
+
+.chip .n {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.chip:hover {
+  color: var(--petricita);
+  border-color: var(--gastada);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--tinta);
+  border-color: var(--oro);
+  color: var(--petricita);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.filtro .total {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--gastada);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 .nav a {
@@ -95,7 +180,8 @@ img {
   font-weight: 600;
   color: var(--texto-suave);
   border-bottom: 2px solid transparent;
-  transition: color 0.2s, border-color 0.2s;
+  white-space: nowrap;
+  transition: color var(--t-medio) var(--ease-out), border-color var(--t-medio) var(--ease-out);
 }
 
 .nav a:hover {
@@ -122,10 +208,12 @@ img {
 }
 
 .seccion h2 {
-  font-size: 20px;
-  color: var(--acento);
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-stretch: 125%;
+  font-weight: 700;
+  color: var(--petricita);
   margin-bottom: var(--espacio);
-  letter-spacing: 0.2px;
+  text-wrap: balance;
 }
 
 /* Rejilla de tarjetas */
@@ -945,4 +1033,866 @@ img {
 
 .regla-marca span {
   max-width: 190px;
+}
+
+.vacio {
+  color: var(--gastada);
+  padding: 32px 0;
+}
+
+/* ---------- Escena: La Grieta + contenido ---------- */
+.escena {
+  display: grid;
+  grid-template-columns: minmax(260px, 38%) 1fr;
+  gap: 32px;
+  align-items: start;
+  padding-top: 16px;
+}
+
+.escena-mapa {
+  position: sticky;
+  top: 120px;
+}
+
+.escena-contenido {
+  min-width: 0;
+}
+
+.grieta-marco {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--tinta);
+  border-radius: var(--radio-mapa);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.grieta-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: grayscale(1) contrast(1.1);
+}
+
+.grieta-tinte {
+  position: absolute;
+  inset: 0;
+  background: var(--cobalto);
+  mix-blend-mode: multiply;
+}
+
+.grieta-luz {
+  position: absolute;
+  inset: 0;
+  background: var(--petricita);
+  mix-blend-mode: screen;
+  opacity: 0.1;
+}
+
+.grieta-sin-imagen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--gastada);
+  font-size: 14px;
+}
+
+.grieta-puntos {
+  position: absolute;
+  inset: 0;
+}
+
+.punto {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.punto[hidden] {
+  display: none;
+}
+
+.punto.lleno {
+  background: var(--oro);
+}
+
+.punto.hueco {
+  border: 2px solid var(--gastada);
+  background: transparent;
+}
+
+.punto.onda {
+  animation: onda 900ms var(--ease-out);
+}
+
+@keyframes onda {
+  from { transform: scale(3.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.grieta-leyenda .punto {
+  position: static;
+  display: inline-block;
+  margin: 0 4px 0 12px;
+  vertical-align: -1px;
+}
+
+.grieta-leyenda,
+.grieta-nota {
+  font-size: 13px;
+  color: var(--gastada);
+  margin-top: 8px;
+}
+
+.grieta-reflejo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  min-height: 44px;
+}
+
+@media (max-width: 819px) {
+  .escena {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .escena-mapa {
+    position: static;
+  }
+  .grieta-marco {
+    aspect-ratio: auto;
+    height: 200px;
+  }
+  .grieta-marco:focus-within,
+  .grieta-marco.abierto {
+    height: min(90vw, 420px);
+  }
+  .grieta-nota,
+  .grieta-leyenda {
+    display: none;
+  }
+}
+
+/* ---------- Botón y controles ---------- */
+.boton {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--petricita);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--t-rapido) var(--ease-out);
+}
+
+.boton:active {
+  transform: scale(0.97);
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--petricita);
+  color: var(--tinta);
+  border-color: var(--petricita);
+}
+
+.chip[aria-pressed="true"] .n {
+  color: var(--tinta);
+}
+
+input[type="range"] {
+  accent-color: var(--oro);
+  flex: 1;
+  min-height: 44px;
+}
+
+/* ---------- Repetición ---------- */
+.repeticion {
+  background: var(--tinta);
+  border-radius: var(--radio-panel);
+  padding: 24px;
+  display: grid;
+  gap: 24px;
+}
+
+.rep-cabeza {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rep-reloj {
+  font-size: 64px;
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 1;
+}
+
+.rep-quien {
+  color: var(--gastada);
+  font-size: 14px;
+}
+
+.rep-lectura {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.rep-titulo {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gastada);
+  margin-bottom: 12px;
+}
+
+.cuerda {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding-top: 28px;
+}
+
+.cuerda-extremo {
+  font-size: 13px;
+  color: var(--gastada);
+}
+
+.cuerda-pista {
+  position: relative;
+  height: 4px;
+  background: var(--filete);
+  border-radius: 2px;
+}
+
+.cuerda-centro {
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 1px;
+  height: 16px;
+  background: var(--gastada);
+}
+
+.cuerda-centro span {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--gastada);
+}
+
+.cuerda-tramo {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--gastada);
+}
+
+.cuerda-tramo.adelante {
+  background: var(--oro);
+}
+
+.cuerda-nudo {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--petricita);
+}
+
+.cuerda-valor {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.rep-estado {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.carrera {
+  display: grid;
+  gap: 10px;
+}
+
+.barra-cs {
+  display: grid;
+  grid-template-columns: minmax(96px, 30%) 1fr 40px;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.barra-cs .pista {
+  height: 10px;
+  background: var(--filete);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.barra-cs i {
+  display: block;
+  height: 100%;
+  background: var(--petricita);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.barra-cs.meta i {
+  background: var(--oro);
+}
+
+.barra-cs.ref i {
+  background: var(--gastada);
+}
+
+.barra-cs b {
+  text-align: right;
+  font-weight: 700;
+}
+
+.rep-controles {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rep-muertes {
+  font-size: 15px;
+}
+
+.nota {
+  font-size: 13px;
+  color: var(--gastada);
+  margin-top: 8px;
+  max-width: 66ch;
+}
+
+.selectores {
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+select {
+  min-height: 40px;
+  background: var(--tinta);
+  color: var(--petricita);
+  border: 1px solid var(--filete);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font: inherit;
+}
+
+.bloque {
+  margin-top: 32px;
+}
+
+.fila-tasa {
+  display: grid;
+  grid-template-columns: minmax(110px, 26%) 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.tasa-barras {
+  display: grid;
+  gap: 4px;
+}
+
+.tasa {
+  position: relative;
+  height: 26px;
+  background: var(--filete);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.tasa i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--petricita);
+  opacity: 0.35;
+}
+
+.tasa.oro i {
+  background: var(--oro);
+  opacity: 0.4;
+}
+
+.tasa b {
+  position: relative;
+  padding: 0 8px;
+  font-size: 13px;
+  line-height: 26px;
+  font-weight: 600;
+}
+[hidden]{display:none !important}
+
+/* ---------- Inicio y escalera ---------- */
+.resumen-linea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.fichas {
+  display: flex;
+  gap: 4px;
+}
+
+.ficha {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.ficha.v {
+  background: var(--oro);
+  color: var(--tinta);
+}
+
+.ficha.d {
+  border: 2px solid var(--gastada);
+  color: var(--gastada);
+}
+
+.aviso-sesion {
+  margin-top: 24px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--oro);
+  background: var(--tinta);
+}
+
+.prioridad {
+  font-size: clamp(20px, 2.6vw, 28px);
+  font-stretch: 125%;
+  font-weight: 700;
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+
+.pilares {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  background: var(--tinta);
+  border-radius: var(--radio-panel);
+  padding: 24px;
+}
+
+.pilar h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.pilar-cabeza {
+  font-size: 13px;
+  color: var(--gastada);
+  margin-bottom: 28px;
+}
+
+.pilar-pista {
+  position: relative;
+  height: var(--alto);
+  margin: 0 0 36px 84px;
+}
+
+.pilar-eje {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--filete);
+}
+
+.peldano {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 0;
+  border-top: 1px solid var(--gastada);
+}
+
+.peldano span {
+  position: absolute;
+  left: 22px;
+  top: -10px;
+  font-size: 12px;
+  line-height: 1.15;
+  color: var(--gastada);
+  background: var(--tinta);
+  padding: 2px 4px;
+  width: max-content;
+  max-width: calc(100% - 26px);
+}
+
+.meta-linea {
+  position: absolute;
+  left: -8px;
+  right: 0;
+  height: 0;
+  border-top: 2px dashed var(--oro);
+}
+
+.meta-linea span {
+  position: absolute;
+  right: 0;
+  top: -22px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--oro);
+}
+
+.tu-marca {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 0;
+  width: 0;
+  transform: translateY(0);
+  transition: transform 900ms var(--ease-out);
+}
+
+.tu-marca.en-sitio {
+  transform: translateY(calc(var(--sube) * -1));
+}
+
+.tu-marca span {
+  position: absolute;
+  right: 12px;
+  top: -10px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tu-marca b {
+  position: absolute;
+  left: -2px;
+  top: -9px;
+  font-size: 16px;
+  line-height: 16px;
+  color: var(--petricita);
+}
+
+.brecha {
+  position: absolute;
+  left: 8px;
+  width: 8px;
+  border: 2px solid var(--oro);
+  border-left: 0;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.brecha.visible {
+  opacity: 1;
+}
+
+.brecha span {
+  position: absolute;
+  right: calc(100% + 14px);
+  bottom: -28px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--oro);
+  white-space: nowrap;
+}
+
+.brecha.sobre span {
+  bottom: auto;
+  top: 12px;
+}
+
+.boton.secundario {
+  background: transparent;
+  color: var(--petricita);
+  border: 1px solid var(--gastada);
+  margin-top: 12px;
+}
+
+@media (max-width: 819px) {
+  .pilares {
+    grid-template-columns: 1fr;
+  }
+  .rep-reloj {
+    font-size: 48px;
+  }
+}
+
+.grieta-marco.sin-imagen .grieta-tinte,
+.grieta-marco.sin-imagen .grieta-luz {
+  display: none;
+}
+
+/* ---------- Reloj de muertes ---------- */
+.reloj-panel {
+  display: grid;
+  grid-template-columns: minmax(240px, 400px) 1fr;
+  gap: 32px;
+  align-items: center;
+  background: var(--tinta);
+  border-radius: var(--radio-panel);
+  padding: 24px;
+}
+
+.reloj {
+  border-radius: 50%;
+}
+
+.reloj svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+}
+
+.reloj .esfera {
+  fill: none;
+  stroke: var(--filete);
+  stroke-width: 1.5;
+}
+
+.reloj .ventana {
+  fill: none;
+  stroke: var(--oro);
+  stroke-width: 4;
+  opacity: 0.85;
+}
+
+.reloj .marcas line {
+  stroke: var(--gastada);
+  stroke-width: 1.5;
+}
+
+.reloj .marcas text {
+  fill: var(--gastada);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.reloj .linea14 {
+  stroke: var(--oro);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.reloj .rotulo14 {
+  fill: var(--oro);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.reloj .pr.lleno {
+  fill: var(--oro);
+}
+
+.reloj .pr.hueco {
+  fill: none;
+  stroke: var(--gastada);
+  stroke-width: 1.6;
+}
+
+.reloj .arco-aguja {
+  fill: none;
+  stroke: var(--petricita);
+  stroke-width: 3;
+}
+
+.reloj .aguja {
+  stroke: var(--petricita);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.reloj .pomo {
+  fill: var(--petricita);
+}
+
+.reloj .centro-minuto {
+  fill: var(--petricita);
+  font-size: 30px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.reloj-datos .cifra {
+  display: block;
+  font-size: 72px;
+  font-weight: 700;
+  font-stretch: 75%;
+  line-height: 1;
+}
+
+.reloj-datos .cifra-texto {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.reloj-texto {
+  margin-top: 12px;
+  max-width: 66ch;
+}
+
+.reloj-lectura {
+  margin-top: 16px;
+  font-weight: 600;
+}
+
+@media (max-width: 819px) {
+  .reloj-panel {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Estandartes ---------- */
+.estandartes {
+  background: var(--tinta);
+  border-radius: var(--radio-panel);
+  padding: 24px;
+  margin-bottom: 32px;
+}
+
+.estandartes-detalle {
+  min-height: 3.2em;
+  margin-bottom: 12px;
+  font-size: 15px;
+  max-width: 80ch;
+}
+
+.estandartes-scroll {
+  overflow-x: auto;
+}
+
+.estandartes svg {
+  display: block;
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+}
+
+.estandarte {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--t-medio) var(--ease-out);
+}
+
+.estandarte:focus-visible .tela {
+  stroke: var(--oro);
+  stroke-width: 3;
+}
+
+.hay-foco .estandarte:not(.activo) {
+  opacity: 0.45;
+}
+
+.cuelga {
+  transform-box: fill-box;
+  transform-origin: top;
+}
+
+.estandarte.gana .tela {
+  fill: var(--cobalto);
+  stroke: var(--gastada);
+  stroke-width: 1.5;
+}
+
+.estandarte.pierde .tela {
+  fill: none;
+  stroke: var(--gastada);
+  stroke-width: 1.5;
+}
+
+.estandarte .muesca {
+  stroke: var(--petricita);
+  stroke-width: 2;
+}
+
+.estandarte .rombo {
+  fill: var(--oro);
+}
+
+.estandarte.gana .ficha-c {
+  fill: var(--oro);
+}
+
+.estandarte.pierde .ficha-c {
+  fill: var(--tinta);
+  stroke: var(--gastada);
+  stroke-width: 1.5;
+}
+
+.ficha-t {
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.estandarte.gana .ficha-t {
+  fill: var(--tinta);
+}
+
+.estandarte.pierde .ficha-t {
+  fill: var(--gastada);
+}
+
+.barra-cuelga {
+  fill: var(--petricita);
+  opacity: 0.6;
+}
+
+.linea-14 {
+  stroke: var(--oro);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.rotulo-14 {
+  fill: var(--oro);
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: end;
+}
+
+/* Páginas sin capa de mapa: el contenido ocupa todo el ancho. */
+body[data-seccion="partidas"] .escena,
+body[data-seccion="pool"] .escena {
+  grid-template-columns: 1fr;
+}
+
+body[data-seccion="partidas"] .escena-mapa,
+body[data-seccion="pool"] .escena-mapa {
+  display: none;
 }

@@ -8,9 +8,13 @@ import * as vistaLinea from "./vistas/linea.js";
 import * as vistaMuertes from "./vistas/muertes.js";
 import * as vistaPartidas from "./vistas/partidas.js";
 import { token } from "./tema.js";
+import { filtrarPorCampeon } from "./calc.js";
+import { montarGrieta, limpiar as limpiarGrieta } from "./vistas/grieta.js";
+import { leerFiltro, escribirFiltro, montarFiltro } from "./filtro.js";
 
 Chart.defaults.color = token("texto-suave");
-Chart.defaults.borderColor = token("borde");
+Chart.defaults.borderColor = token("filete");
+Chart.defaults.font.family = '"Archivo", system-ui, sans-serif';
 
 const SECCIONES = ["inicio", "pool", "linea", "muertes", "partidas"];
 const VISTAS = {
@@ -28,6 +32,8 @@ const actualizadoEl = document.querySelector(".actualizado");
 const errorEl = document.getElementById("error-carga");
 
 let datos = null;
+let filtroValor = "pool";
+let controlFiltro = null;
 
 export function obtenerDatos() {
   return datos;
@@ -78,12 +84,44 @@ function seccionActiva() {
   return SECCIONES.includes(hash) ? hash : "inicio";
 }
 
+/* Datos que reciben las vistas: las partidas ya filtradas (ninguna filtra por su cuenta). */
+function datosFiltrados() {
+  const partidas = filtrarPorCampeon(datos.partidas, filtroValor);
+  const ids = new Set(partidas.map((p) => p.match_id));
+  return {
+    ...datos,
+    partidas,
+    muertes: datos.muertes.filter((m) => ids.has(m.match_id)),
+    filtro: filtroValor,
+    partidasTotales: datos.partidas,
+  };
+}
+
+let vistaMontada = null;
+
 function renderVista(activa) {
+  if (vistaMontada && vistaMontada.destruir) vistaMontada.destruir();
+  vistaMontada = null;
+  limpiarGrieta();
   const vista = VISTAS[activa];
   const container = document.getElementById(`vista-${activa}`);
   if (vista && vista.render && container && datos) {
-    vista.render(container, datos);
+    const filtrados = datosFiltrados();
+    if (filtrados.partidas.length === 0) {
+      container.innerHTML = '<p class="vacio">Sin partidas para este filtro.</p>';
+      return;
+    }
+    vista.render(container, filtrados);
+    vistaMontada = vista;
   }
+}
+
+function cambiarFiltro(valor) {
+  if (valor === filtroValor) return;
+  filtroValor = valor;
+  escribirFiltro(valor);
+  controlFiltro.marcar(valor);
+  renderVista(seccionActiva());
 }
 
 function navegar() {
@@ -94,6 +132,7 @@ function navegar() {
     if (el) el.classList.toggle("activa", id === activa);
     if (link) link.classList.toggle("activa", id === activa);
   });
+  document.body.dataset.seccion = activa;
   renderVista(activa);
   window.dispatchEvent(new CustomEvent("cambiaseccion", { detail: { seccion: activa } }));
 }
@@ -108,6 +147,11 @@ async function init() {
     );
     return;
   }
+
+  const claves = datos.meta.perfil.pool.concat(datos.partidas.map((p) => p.campeon));
+  filtroValor = leerFiltro(claves);
+  montarGrieta(document.getElementById("grieta"), datos.meta.version_ddragon);
+  controlFiltro = montarFiltro(document.getElementById("filtro"), datos, filtroValor, cambiarFiltro);
 
   window.addEventListener("hashchange", navegar);
   window.addEventListener("load", navegar);

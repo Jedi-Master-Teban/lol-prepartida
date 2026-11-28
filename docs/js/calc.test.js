@@ -15,6 +15,15 @@ import {
   textoDistancia,
   posicionEnRegla,
   agruparMarcas,
+  filtrarPorCampeon,
+  rolDominante,
+  rolDeReferenciaFiltrado,
+  interpolarCurva,
+  reflejarLado,
+  muertesDelFiltro,
+  apilarPorMedioMinuto,
+  minutoDesdeAngulo,
+  posicionEnPilar,
 } from "./calc.js";
 
 describe("tasaAjustada", () => {
@@ -293,5 +302,183 @@ describe("agruparMarcas", () => {
       0, 10
     );
     assert.deepStrictEqual(g.map((x) => x.texto), ["Oro", "Diamante"]);
+  });
+});
+
+/* --- Rediseño «Estandarte» (E02) --- */
+
+describe("filtrarPorCampeon", () => {
+  const ps = [
+    { campeon: "Ahri", en_pool: true },
+    { campeon: "Sylas", en_pool: true },
+    { campeon: "Jinx", en_pool: false },
+  ];
+  test("pool deja solo las del pool", () => {
+    assert.strictEqual(filtrarPorCampeon(ps, "pool").length, 2);
+  });
+  test("ausente equivale a pool", () => {
+    assert.strictEqual(filtrarPorCampeon(ps, undefined).length, 2);
+  });
+  test("todas deja todas", () => {
+    assert.strictEqual(filtrarPorCampeon(ps, "todas").length, 3);
+  });
+  test("una clave deja solo ese campeón", () => {
+    assert.deepStrictEqual(filtrarPorCampeon(ps, "Ahri").map((p) => p.campeon), ["Ahri"]);
+  });
+  test("una clave fuera del pool también filtra", () => {
+    assert.strictEqual(filtrarPorCampeon(ps, "Jinx").length, 1);
+  });
+});
+
+describe("rolDominante", () => {
+  test("el rol más jugado", () => {
+    const ps = [{ posicion: "MIDDLE" }, { posicion: "BOTTOM" }, { posicion: "MIDDLE" }];
+    assert.strictEqual(rolDominante(ps), "MIDDLE");
+  });
+  test("empate: el que apareció primero", () => {
+    const ps = [{ posicion: "BOTTOM" }, { posicion: "MIDDLE" }];
+    assert.strictEqual(rolDominante(ps), "BOTTOM");
+  });
+  test("ignora posiciones vacías", () => {
+    assert.strictEqual(rolDominante([{ posicion: "" }, { posicion: null }]), null);
+  });
+  test("sin partidas es null", () => {
+    assert.strictEqual(rolDominante([]), null);
+  });
+});
+
+describe("rolDeReferenciaFiltrado", () => {
+  const refs = { rangos: { GOLD: { MIDDLE: {}, BOTTOM: {} }, SILVER: { MIDDLE: {} } } };
+  const perfil = { rol_principal: "MIDDLE" };
+  test("usa el rol dominante si hay referencia", () => {
+    const r = rolDeReferenciaFiltrado([{ posicion: "BOTTOM" }], refs, perfil);
+    assert.deepStrictEqual(r, { rol: "BOTTOM", sustituido: false, pedido: "BOTTOM" });
+  });
+  test("sin referencia para el rol usa el principal y lo avisa", () => {
+    const r = rolDeReferenciaFiltrado([{ posicion: "TOP" }], refs, perfil);
+    assert.deepStrictEqual(r, { rol: "MIDDLE", sustituido: true, pedido: "TOP" });
+  });
+  test("sin partidas usa el principal sin aviso", () => {
+    const r = rolDeReferenciaFiltrado([], refs, perfil);
+    assert.deepStrictEqual(r, { rol: "MIDDLE", sustituido: false, pedido: null });
+  });
+});
+
+describe("interpolarCurva", () => {
+  test("minuto entero devuelve el valor", () => {
+    assert.strictEqual(interpolarCurva([0, 10, 20], 1), 10);
+  });
+  test("minuto fraccionario interpola", () => {
+    assert.strictEqual(interpolarCurva([0, 10, 20], 1.5), 15);
+  });
+  test("null en un extremo usa el otro", () => {
+    assert.strictEqual(interpolarCurva([0, null, 20], 0.5), 0);
+    assert.strictEqual(interpolarCurva([0, null, 20], 1.5), 20);
+  });
+  test("ambos extremos null da null", () => {
+    assert.strictEqual(interpolarCurva([null, null, 5], 0.5), null);
+  });
+  test("fuera de rango se fija al borde", () => {
+    assert.strictEqual(interpolarCurva([4, 8], 9), 8);
+    assert.strictEqual(interpolarCurva([4, 8], -2), 4);
+  });
+  test("curva vacía o ausente da null", () => {
+    assert.strictEqual(interpolarCurva([], 1), null);
+    assert.strictEqual(interpolarCurva(undefined, 1), null);
+  });
+});
+
+describe("reflejarLado", () => {
+  test("el lado azul no cambia", () => {
+    assert.deepStrictEqual(reflejarLado(100, 200, "azul"), { x: 100, y: 200 });
+  });
+  test("el lado rojo se refleja", () => {
+    assert.deepStrictEqual(reflejarLado(100, 200, "rojo"), { x: 14770, y: 14780 });
+  });
+});
+
+describe("muertesDelFiltro", () => {
+  const partidas = [
+    { match_id: "A", victoria: true, lado: "azul" },
+    { match_id: "B", victoria: false, lado: "rojo" },
+  ];
+  const muertes = [
+    { match_id: "A", minuto: 3, x: 1, y: 2 },
+    { match_id: "B", minuto: 10, x: 3, y: 4 },
+    { match_id: "C", minuto: 5, x: 5, y: 6 },
+    { match_id: "A", minuto: 20, x: 7, y: 8 },
+  ];
+  test("solo muertes de las partidas filtradas", () => {
+    assert.strictEqual(muertesDelFiltro(muertes, partidas).length, 3);
+  });
+  test("añade victoria y lado de su partida", () => {
+    const r = muertesDelFiltro(muertes, partidas)[1];
+    assert.strictEqual(r.victoria, false);
+    assert.strictEqual(r.lado, "rojo");
+  });
+  test("hastaMinuto es inclusivo", () => {
+    assert.strictEqual(muertesDelFiltro(muertes, partidas, 10).length, 2);
+    assert.strictEqual(muertesDelFiltro(muertes, partidas, 9.9).length, 1);
+  });
+  test("no modifica las muertes originales", () => {
+    muertesDelFiltro(muertes, partidas);
+    assert.strictEqual(muertes[0].victoria, undefined);
+  });
+});
+
+describe("apilarPorMedioMinuto", () => {
+  test("cada muerte lleva su medio minuto y su índice de pila", () => {
+    const ms = [{ minuto: 3.1 }, { minuto: 3.4 }, { minuto: 3.6 }, { minuto: 8 }];
+    const r = apilarPorMedioMinuto(ms, 30);
+    assert.deepStrictEqual(r.map((e) => [e.medio, e.pila]), [[3, 0], [3, 1], [3.5, 0], [8, 0]]);
+  });
+  test("las muertes desde el límite no entran", () => {
+    const r = apilarPorMedioMinuto([{ minuto: 29.9 }, { minuto: 30 }, { minuto: 41 }], 30);
+    assert.strictEqual(r.length, 1);
+  });
+  test("conserva la muerte original", () => {
+    const m = { minuto: 1, x: 9 };
+    assert.strictEqual(apilarPorMedioMinuto([m], 30)[0].muerte, m);
+  });
+});
+
+describe("minutoDesdeAngulo", () => {
+  test("arriba es 0, derecha 7,5, abajo 15, izquierda 22,5", () => {
+    assert.strictEqual(minutoDesdeAngulo(0, 0), 0);
+    assert.strictEqual(minutoDesdeAngulo(90, 5), 7.5);
+    assert.strictEqual(minutoDesdeAngulo(180, 15), 15);
+    assert.strictEqual(minutoDesdeAngulo(270, 20), 22.5);
+  });
+  test("pasar del 30 al 0 se queda en 30", () => {
+    assert.strictEqual(minutoDesdeAngulo(10, 29), 30);
+  });
+  test("pasar del 0 al 30 se queda en 0", () => {
+    assert.strictEqual(minutoDesdeAngulo(350, 1), 0);
+  });
+  test("un salto grande lejos de los extremos no se corrige", () => {
+    assert.strictEqual(minutoDesdeAngulo(180, 5), 15);
+  });
+  test("acepta ángulos negativos y mayores de 360", () => {
+    assert.strictEqual(minutoDesdeAngulo(-90, 20), 22.5);
+    assert.strictEqual(minutoDesdeAngulo(450, 5), 7.5);
+  });
+});
+
+describe("posicionEnPilar", () => {
+  test("mayor es mejor: el máximo queda arriba (100)", () => {
+    assert.strictEqual(posicionEnPilar(10, { min: 0, max: 10 }, true), 100);
+    assert.strictEqual(posicionEnPilar(0, { min: 0, max: 10 }, true), 0);
+  });
+  test("menor es mejor: el mínimo queda arriba", () => {
+    assert.strictEqual(posicionEnPilar(0, { min: 0, max: 10 }, false), 100);
+    assert.strictEqual(posicionEnPilar(2.5, { min: 0, max: 10 }, false), 75);
+  });
+  test("fuera de rango se fija a 0–100", () => {
+    assert.strictEqual(posicionEnPilar(50, { min: 0, max: 10 }, true), 100);
+    assert.strictEqual(posicionEnPilar(-5, { min: 0, max: 10 }, true), 0);
+  });
+  test("null da null y extremos iguales dan 50", () => {
+    assert.strictEqual(posicionEnPilar(null, { min: 0, max: 10 }, true), null);
+    assert.strictEqual(posicionEnPilar(3, { min: 3, max: 3 }, true), 50);
   });
 });

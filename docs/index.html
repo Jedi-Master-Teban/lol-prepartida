@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prepartida — SithLordDropout #LAN</title>
+  <link rel="preload" href="vendor/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
 </head>
@@ -18,17 +19,23 @@
     </div>
   </header>
 
-  <nav class="nav">
-    <a href="#inicio">Inicio</a>
-    <a href="#pool">Pool</a>
-    <a href="#linea">Línea</a>
-    <a href="#muertes">Muertes</a>
-    <a href="#partidas">Partidas</a>
-  </nav>
+  <div class="cinta">
+    <nav class="nav" aria-label="Secciones">
+      <a href="#inicio">Inicio</a>
+      <a href="#pool">Pool</a>
+      <a href="#linea">Línea</a>
+      <a href="#muertes">Muertes</a>
+      <a href="#partidas">Partidas</a>
+    </nav>
+    <div class="filtro" id="filtro" role="group" aria-label="Filtro de campeón"></div>
+  </div>
 
   <main class="container">
     <div id="error-carga" style="display: none;" class="mensaje-error"></div>
 
+    <div class="escena">
+    <aside class="escena-mapa" id="grieta" aria-label="Mapa"></aside>
+    <div class="escena-contenido">
     <section id="inicio" class="seccion activa">
       <h2>Resumen</h2>
       <div id="vista-inicio"></div>
@@ -53,6 +60,8 @@
       <h2>Historial de partidas</h2>
       <div id="vista-partidas"></div>
     </section>
+    </div>
+    </div>
   </main>
 
   <script src="vendor/chart.umd.js"></script>

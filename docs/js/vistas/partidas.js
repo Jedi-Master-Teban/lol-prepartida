@@ -2,6 +2,7 @@
    Recibe datos ya calculados y solo dibuja. */
 
 import { curvaPromedio } from "../calc.js";
+import * as estandartes from "./estandartes.js";
 import {
   urlCampeonRetrato,
   urlItem,
@@ -76,10 +77,18 @@ function iconoRuna(id, estaticos) {
   return info ? info.icono : "";
 }
 
+export function destruir() {
+  estandartes.destruir();
+}
+
 export function render(container, datos) {
   const { partidas, curvas, compras, meta, estaticos } = datos;
   const version = meta.version_ddragon;
   container.innerHTML = "";
+
+  const zonaEstandartes = document.createElement("div");
+  zonaEstandartes.className = "zona-estandartes";
+  container.appendChild(zonaEstandartes);
 
   // Últimas 30 partidas, más reciente primero
   const recientes = [...partidas].reverse().slice(0, 30);
@@ -111,6 +120,13 @@ export function render(container, datos) {
   const tbody = tabla.querySelector("tbody");
   tablaWrap.appendChild(tabla);
   container.appendChild(tablaWrap);
+
+  estandartes.render(zonaEstandartes, datos, (id) => {
+    const fila = tbody.querySelector(`tr[data-match-id="${id}"]`);
+    if (!fila) return;
+    fila.click();
+    fila.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
 
   // Fila de detalle (oculta por defecto)
   const filaDetalle = document.createElement("tr");

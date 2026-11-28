@@ -205,3 +205,113 @@ export function agruparMarcas(marcas, minimo, maximo, umbralPct = 14) {
     return { texto: g.nombres.join(" · "), valor: g.valor, fila };
   });
 }
+
+/* --- Rediseño «Estandarte» (E02, sección 6 de diseno/DESIGN.md) --- */
+
+/* "pool" (o ausente) = partidas del pool; "todas" = todas; otra cadena = esa clave de campeón. */
+export function filtrarPorCampeon(partidas, seleccion) {
+  if (seleccion === "todas") return partidas.slice();
+  if (seleccion == null || seleccion === "pool") return partidas.filter((p) => p.en_pool);
+  return partidas.filter((p) => p.campeon === seleccion);
+}
+
+/* El rol más jugado; en empate gana el que apareció primero. null si no hay posiciones. */
+export function rolDominante(partidas) {
+  const cuenta = new Map();
+  for (const p of partidas) {
+    if (!p.posicion) continue;
+    cuenta.set(p.posicion, (cuenta.get(p.posicion) || 0) + 1);
+  }
+  let mejor = null;
+  let max = 0;
+  for (const [rol, n] of cuenta) {
+    if (n > max) {
+      mejor = rol;
+      max = n;
+    }
+  }
+  return mejor;
+}
+
+/* Rol para comparar con las referencias de rango.
+   sustituido = true si el rol dominante no tiene referencia y se usó el principal. */
+export function rolDeReferenciaFiltrado(partidas, referencias, perfil) {
+  const pedido = rolDominante(partidas);
+  const principal = rolDeReferencia(perfil);
+  if (pedido == null) return { rol: principal, sustituido: false, pedido: null };
+  const rangos = (referencias && referencias.rangos) || {};
+  const hay = Object.values(rangos).some((tier) => tier && tier[pedido]);
+  if (hay) return { rol: pedido, sustituido: false, pedido };
+  return { rol: principal, sustituido: true, pedido };
+}
+
+/* Valor de una curva por minuto en un minuto fraccionario. Un null se ignora
+   (se usa el otro extremo); fuera de rango se fija al borde. */
+export function interpolarCurva(curva, minuto) {
+  if (!Array.isArray(curva) || curva.length === 0) return null;
+  const m = Math.max(0, Math.min(curva.length - 1, minuto));
+  const i = Math.floor(m);
+  const j = Math.min(curva.length - 1, i + 1);
+  const a = curva[i];
+  const b = curva[j];
+  if (a == null && b == null) return null;
+  if (a == null) return b;
+  if (b == null) return a;
+  return a + (b - a) * (m - i);
+}
+
+/* Refleja las coordenadas del lado rojo para ver siempre desde la base propia. */
+export function reflejarLado(x, y, lado) {
+  if (lado === "rojo") return { x: 14870 - x, y: 14980 - y };
+  return { x, y };
+}
+
+/* Muertes de las partidas dadas (hasta hastaMinuto inclusive, si se indica),
+   con la victoria y el lado de su partida. No modifica los originales. */
+export function muertesDelFiltro(muertes, partidas, hastaMinuto) {
+  const porId = new Map(partidas.map((p) => [p.match_id, p]));
+  const salida = [];
+  for (const m of muertes) {
+    const p = porId.get(m.match_id);
+    if (!p) continue;
+    if (hastaMinuto != null && m.minuto > hastaMinuto) continue;
+    salida.push({ ...m, victoria: p.victoria, lado: p.lado });
+  }
+  return salida;
+}
+
+/* Para el reloj: cada muerte anterior a limiteMinuto con su medio minuto
+   (0, 0,5, 1…) y su índice en la pila de ese medio minuto. */
+export function apilarPorMedioMinuto(muertes, limiteMinuto = 30) {
+  const alturas = new Map();
+  const salida = [];
+  const ordenadas = muertes
+    .filter((m) => m.minuto < limiteMinuto)
+    .sort((a, b) => a.minuto - b.minuto);
+  for (const muerte of ordenadas) {
+    const medio = Math.floor(muerte.minuto * 2) / 2;
+    const pila = alturas.get(medio) || 0;
+    alturas.set(medio, pila + 1);
+    salida.push({ muerte, medio, pila });
+  }
+  return salida;
+}
+
+/* Minuto (0–30) de un ángulo en grados, 0 arriba y sentido horario.
+   Pasar de 30 a 0 (o al revés) no salta: se queda en el extremo. */
+export function minutoDesdeAngulo(angulo, minutoAnterior) {
+  const a = ((angulo % 360) + 360) % 360;
+  const minuto = (a / 360) * 30;
+  if (minutoAnterior >= 22.5 && minuto < 7.5) return 30;
+  if (minutoAnterior <= 7.5 && minuto > 22.5) return 0;
+  return minuto;
+}
+
+/* Posición vertical 0–100 en un pilar; 100 = arriba = mejor. */
+export function posicionEnPilar(valor, extremos, mayorEsMejor) {
+  if (valor == null) return null;
+  const { min, max } = extremos;
+  if (max === min) return 50;
+  const pct = Math.max(0, Math.min(100, ((valor - min) / (max - min)) * 100));
+  return mayorEsMejor ? pct : 100 - pct;
+}

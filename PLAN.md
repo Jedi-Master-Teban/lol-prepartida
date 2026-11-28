@@ -943,6 +943,33 @@ Hecho cuando: el YAML es válido, no hay claves en git y el usuario confirma una
 > perder lo descargado si un paso falla. (4) `referencias.construir` solo usa partidas de los últimos
 > 30 días.
 
+## 6b. Rediseño «Estandarte» (aprobado por el supervisor, 2026-11-28)
+
+Fuente: `diseno/DESIGN.md` (dirección visual aprobada por el jugador) y `diseno/prototipo-estudios.html`.
+Las tres decisiones de su sección 0 quedan **aprobadas** con estas condiciones:
+
+1. **Tokens nuevos** en `docs/css/tokens.css` (sustituyen a los de la sección 4). Los nombres anteriores (`--fondo`, `--panel`, `--texto`, `--acento`, `--victoria`, `--derrota`…) siguen existiendo como alias hasta que cada vista migre.
+2. **Fuente Archivo local**, no Google Fonts: archivo variable `archivo-latin-wdth-normal.woff2` del paquete `@fontsource-variable/archivo` 5.3.0 (licencia OFL-1.1) en `docs/vendor/fonts/`, con su licencia al lado. La página no pide nada a servidores de fuentes.
+3. **Vistas nuevas en SVG/HTML a mano**; Chart.js se queda solo para las gráficas del detalle de partida (T10c).
+
+| Tarea | Contenido | Estado |
+| --- | --- | --- |
+| E01 | Tokens, Archivo local, cinta fija (navegación + filtro) | [x] |
+| E02 | Funciones puras en `calc.js` con pruebas (73 de 73 en `calc.test.js`) | [x] |
+| E03 | Filtro global de campeón (`filtro.js`, `?campeon=`) | [x] |
+| E04 | La Grieta: mapa compartido (`vistas/grieta.js`) | [x] |
+| E05 | Repetición de la línea (`vistas/repeticion.js`) en Inicio y Línea | [x] |
+| E06 | Escalera de rangos (`vistas/escalera.js`) en Inicio | [x] |
+| E07 | Reloj de muertes (`vistas/reloj.js`) en Muertes | [x] |
+| E08 | Estandartes (`vistas/estandartes.js`) en Partidas | [x] |
+| E09 | Pool (fila de retratos) | [ ] pendiente de su propio prototipo; el Pool sigue con el diseño anterior y sin filtrar |
+
+Desviaciones conscientes del documento de diseño (a revisar con el jugador):
+- En **Partidas** y **Pool** el mapa se oculta y el contenido ocupa todo el ancho: no tienen capa de mapa todavía (Partidas ya muestra las muertes como muescas en cada estandarte).
+- Aún no se usa `document.startViewTransition` para el cambio de página.
+- El estilo de la lista de partidas, del Pool y de las tarjetas antiguas es el de la fase 1b recoloreado con los tokens nuevos; falta pulirlo.
+- La **duotonía del mapa** (`filter: grayscale + capas multiply/screen`) está escrita según el documento pero no se pudo ver con la imagen real en el entorno de pruebas (sin acceso a Data Dragon): el jugador debe verla en su navegador y ajustar opacidades.
+
 ## 7. Fase 3 — Asistente de draft (antes de la partida)
 
 Objetivo: con la selección de campeones (5 aliados, 5 enemigos, roles y lado del mapa), producir antes
@@ -1105,6 +1132,7 @@ ya jugadas y comparan el plan con lo que pasó.
 
 ## 9. Decisiones ya tomadas
 
+- Diseño visual «Estandarte» (sección 6b): paleta cobalto/tinta/petricita/oro, Archivo local, vistas en SVG/HTML.
 - La página es pública. Por eso el contrato de datos excluye identificadores de otros jugadores.
 - Sin framework ni compilación en la página: HTML, CSS y módulos ES.
 - Chart.js 4 es la única librería de terceros en la página, en copia local.
