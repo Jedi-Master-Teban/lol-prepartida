@@ -3089,5 +3089,46 @@
     "runa_clave": 8010,
     "arbol_primario": 8000,
     "arbol_secundario": 8400
+  },
+  {
+    "match_id": "LA1_1767352532",
+    "inicio": "2026-12-06T02:13:03Z",
+    "dia_sesion": "2026-12-05",
+    "n_del_dia": 1,
+    "parche": "16.23",
+    "champion_id": 103,
+    "campeon": "Ahri",
+    "posicion": "MIDDLE",
+    "lado": "rojo",
+    "victoria": true,
+    "asesinatos": 0,
+    "muertes": 4,
+    "asistencias": 5,
+    "duracion_min": 26.4,
+    "cs_min": 4.8,
+    "rival_champion_id": 518,
+    "rival": "Neeko",
+    "cs_10": 60.0,
+    "dif_oro_10": -78,
+    "dif_oro_15": -559,
+    "muertes_14": 1,
+    "primera_muerte_min": 12.5,
+    "en_pool": true,
+    "items": [
+      1056,
+      3802,
+      2031,
+      3173,
+      1026,
+      3102,
+      3340
+    ],
+    "hechizos": [
+      14,
+      4
+    ],
+    "runa_clave": 8112,
+    "arbol_primario": 8100,
+    "arbol_secundario": 8200
   }
 ]
