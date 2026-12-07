@@ -3130,5 +3130,46 @@
     "runa_clave": 8112,
     "arbol_primario": 8100,
     "arbol_secundario": 8200
+  },
+  {
+    "match_id": "LA1_1767563056",
+    "inicio": "2026-12-06T23:24:50Z",
+    "dia_sesion": "2026-12-06",
+    "n_del_dia": 1,
+    "parche": "16.23",
+    "champion_id": 103,
+    "campeon": "Ahri",
+    "posicion": "MIDDLE",
+    "lado": "azul",
+    "victoria": false,
+    "asesinatos": 6,
+    "muertes": 4,
+    "asistencias": 9,
+    "duracion_min": 32.5,
+    "cs_min": 6.0,
+    "rival_champion_id": 82,
+    "rival": "Mordekaiser",
+    "cs_10": 68.0,
+    "dif_oro_10": 663,
+    "dif_oro_15": 1675,
+    "muertes_14": 1,
+    "primera_muerte_min": 6.9,
+    "en_pool": true,
+    "items": [
+      3171,
+      3118,
+      1026,
+      3157,
+      3100,
+      4630,
+      3364
+    ],
+    "hechizos": [
+      12,
+      4
+    ],
+    "runa_clave": 8112,
+    "arbol_primario": 8100,
+    "arbol_secundario": 8200
   }
 ]
